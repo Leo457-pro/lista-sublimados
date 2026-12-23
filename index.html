@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lista de compra · Sublimados</title>
+<title>Lista de compra con precios</title>
 <style>
   :root{
-    --navy:#0B2545; --teal:#0E8B7E; --blue:#1D6FB8; --red:#B42318;
+    --navy:#0B2545; --teal:#0E8B7E; --blue:#1D6FB8; --orange:#B54708; --red:#B42318;
     --ink:#111827; --gray:#5A6472; --line:#D5DDE5; --light:#EAF1F5; --mint:#7FD1C7;
   }
   *{box-sizing:border-box}
@@ -21,8 +21,9 @@
   main{padding:24px 28px 28px}
   .progress{height:6px; background:var(--light); border-radius:4px; overflow:hidden; margin:0 0 14px}
   .progress i{display:block; height:100%; width:0; background:var(--teal); transition:width .25s}
-  .sec-head{display:flex; align-items:center; gap:10px; margin:4px 0 8px}
+  .sec-head{display:flex; align-items:center; gap:10px; margin:4px 0 8px; flex-wrap:wrap}
   .bar{width:8px; height:24px; border-radius:3px; background:var(--teal); flex:none}
+  .bar.orange{background:var(--orange)}
   .sec-head h2{margin:0; font-size:18px; color:var(--navy)}
   .count{margin-left:auto; font-size:12.5px; color:var(--gray); font-weight:600; white-space:nowrap}
   .count b{color:var(--teal)}
@@ -43,15 +44,21 @@
   tr.done .chk{background:var(--teal); border-color:var(--teal)}
   tr.done .chk svg{opacity:1; transform:scale(1)}
   tr.done td{color:#8A97A6; text-decoration:line-through; text-decoration-thickness:2px}
-  tr.done td .chk{border-color:var(--teal)}
-  tr.done .tallas{opacity:.7}
-  .grand{margin-top:14px; background:var(--navy); color:#fff; border-radius:6px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800; font-size:15.5px}
+  tr.done td .chk{border-color:var(--teal); text-decoration:none}
+  .sec-total{background:var(--light); font-weight:800; color:var(--navy); font-size:13.5px}
+  .sec-total td{padding:8px 8px; border-bottom:none}
+  .sec-total .r{text-align:right}
+  .sec-total .mid{text-align:right; font-weight:600; color:var(--gray); font-size:12px}
+  .sec-total .done-count{color:var(--teal); font-weight:700}
+  .spacer{height:22px}
+  .grand{margin-top:6px; background:var(--navy); color:#fff; border-radius:6px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800; font-size:15.5px}
   .grand .gleft{display:flex; flex-direction:column}
   .grand small{font-weight:500; color:#C9D6E3; font-size:11px; margin-top:2px}
   .grand .gmid{font-weight:700; font-size:13px; color:#C9D6E3; white-space:nowrap}
   .grand .gnum{font-size:19px; color:var(--mint); white-space:nowrap; font-variant-numeric:tabular-nums}
   .break{margin-top:16px; color:var(--gray); font-size:12px; line-height:1.7}
   .break b{color:var(--teal); font-size:10.5px; letter-spacing:.5px; display:block; margin-bottom:2px}
+  .break .bt{color:var(--navy); font-weight:700; display:block; margin-top:8px; font-size:11px; text-transform:uppercase; letter-spacing:.4px}
   .foot-note{display:block; text-align:center; font-size:11px; color:var(--gray); margin-top:18px}
   .actions{display:flex; gap:8px; justify-content:center; margin-top:14px}
   .btn{border:1px solid #C9D6E3; background:#fff; color:var(--navy); font-weight:700; font-size:12.5px; padding:9px 14px; border-radius:8px; cursor:pointer}
@@ -60,6 +67,7 @@
   @media (max-width:600px){
     header, main{padding-left:14px; padding-right:14px}
     h1{font-size:20px}
+    .sec-head h2{font-size:16px}
     thead th{font-size:9px; padding:6px 4px}
     tbody td{padding:8px 4px; font-size:13px}
     .tallas{white-space:normal; font-size:11px}
@@ -80,37 +88,23 @@
   <header>
     <div class="head-row">
       <div>
-        <h1>LISTA DE COMPRA · SUBLIMADOS</h1>
-        <div class="sub">Mercancía por comprar · Precios por unidad y subtotales</div>
+        <h1>LISTA DE COMPRA · PRECIOS</h1>
+        <div class="sub">Sublimados + batas y pantalón algodón · Precios por unidad y subtotales</div>
       </div>
       <div class="date" id="hoy"></div>
     </div>
   </header>
   <main>
     <div class="progress"><i id="progressBar"></i></div>
-    <div class="sec-head">
-      <span class="bar"></span>
-      <h2>SUBLIMADOS</h2>
-      <span class="count" id="count"></span>
-    </div>
-    <table>
-      <thead><tr>
-        <th style="width:36px">OK</th>
-        <th>Producto</th>
-        <th class="hide-m">Tallas (cantidad)</th>
-        <th class="r" style="width:52px">Cant.</th>
-        <th class="r" style="width:82px">Vr. unit.</th>
-        <th class="r" style="width:96px">Subtotal</th>
-      </tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
+    <div id="sections"></div>
+
     <div class="grand">
       <span class="gleft">TOTAL GENERAL<small id="doneLabel"></small></span>
       <span class="gmid" id="gmid"></span>
       <span class="gnum" id="gnum"></span>
     </div>
     <div class="break"><b>DESGLOSE POR PRODUCTO</b><div id="breakdown"></div></div>
-    <span class="foot-note">Lista de compra · Sublimados · Precios en pesos colombianos</span>
+    <span class="foot-note">Lista de compra · Precios en pesos colombianos</span>
     <div class="actions">
       <button class="btn" id="resetBtn" type="button">Reiniciar marcas</button>
       <button class="btn primary" id="printBtn" type="button">Imprimir / PDF</button>
@@ -118,11 +112,24 @@
   </main>
 </div>
 <script>
-const ITEMS = [
-  { id:"s1", prod:"Pantalón sublimado dama", tallas:[[1,"XL"],[2,"M"],[2,"S"]], vu:28000 },
-  { id:"s2", prod:"Short sublimado dama", tallas:[[4,"XL"],[2,"L"],[1,"M"],[3,"S"]], vu:18000 },
-  { id:"s3", prod:"Pantalón sublimado hombre", tallas:[[1,"XL"],[2,"M"],[1,"S"]], vu:30000 },
-  { id:"s4", prod:"Short sublimado hombre", tallas:[[2,"XL"],[1,"L"],[3,"S"]], vu:24000 }
+const SECTIONS = [
+  {
+    id: "sublimados", title: "SUBLIMADOS", color: "",
+    items: [
+      { id:"s1", prod:"Pantalón sublimado dama", tallas:[[1,"XL"],[2,"M"],[2,"S"]], vu:28000 },
+      { id:"s2", prod:"Short sublimado dama", tallas:[[4,"XL"],[2,"L"],[1,"M"],[3,"S"]], vu:18000 },
+      { id:"s3", prod:"Pantalón sublimado hombre", tallas:[[1,"XL"],[2,"M"],[1,"S"]], vu:30000 },
+      { id:"s4", prod:"Short sublimado hombre", tallas:[[2,"XL"],[1,"L"],[3,"S"]], vu:24000 }
+    ]
+  },
+  {
+    id: "batas", title: "BATAS Y PANTALÓN ALGODÓN", color: "orange",
+    items: [
+      { id:"b1", prod:"Bata botón (M–XL)", tallas:[[1,"M"],[1,"L"],[1,"XL"]], vu:17000 },
+      { id:"b2", prod:"Bata botón (2XL)", tallas:[[2,"2XL"]], vu:19000 },
+      { id:"b3", prod:"Pantalón algodón (2XL–3XL)", tallas:[[2,"2XL"],[2,"3XL"]], vu:27000 }
+    ]
+  }
 ];
 const KEY = "lista-sublimados-v1";
 let state = (()=>{ try { return JSON.parse(localStorage.getItem(KEY)) || { hechos:{} }; } catch(e){ return { hechos:{} }; } })();
@@ -133,29 +140,59 @@ function cant(it){ return it.tallas.reduce((a,[q]) => a + q, 0); }
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12 10,18 20,6"/></svg>';
 
 function render(){
-  let totalCant = 0, totalVal = 0, doneCant = 0, doneVal = 0, rows = "", brk = "";
-  ITEMS.forEach(it => {
-    const c = cant(it), sub = c * it.vu;
-    totalCant += c; totalVal += sub;
-    const d = !!state.hechos[it.id];
-    if (d) { doneCant += c; doneVal += sub; }
-    rows += `<tr data-id="${it.id}" class="${d ? "done" : ""}" role="checkbox" aria-checked="${d}" tabindex="0">
-      <td><span class="chk">${CHECK}</span></td>
-      <td class="prod">${it.prod}</td>
-      <td class="tallas hide-m">${tallasTxt(it.tallas)}</td>
-      <td class="cant">${c}</td>
-      <td class="num">${money(it.vu)}</td>
-      <td class="subtotal">${money(sub)}</td>
-    </tr>`;
-    brk += `<div>${it.prod}: ${tallasTxt(it.tallas)} = ${c} × ${money(it.vu)} = ${money(sub)}</div>`;
+  let totalCant = 0, totalVal = 0, doneCant = 0, doneVal = 0;
+  let html = "", brk = "";
+  SECTIONS.forEach(sec => {
+    const sCant = sec.items.reduce((a,it)=>a+cant(it),0);
+    const sVal = sec.items.reduce((a,it)=>a+cant(it)*it.vu,0);
+    const sDoneCant = sec.items.reduce((a,it)=>a+(state.hechos[it.id]?cant(it):0),0);
+    totalCant += sCant; totalVal += sVal; doneCant += sDoneCant;
+    doneVal += sec.items.reduce((a,it)=>a+(state.hechos[it.id]?cant(it)*it.vu:0),0);
+    let rows = "";
+    sec.items.forEach(it => {
+      const c = cant(it), sub = c * it.vu, d = !!state.hechos[it.id];
+      rows += `<tr data-id="${it.id}" class="${d ? "done" : ""}" role="checkbox" aria-checked="${d}" tabindex="0">
+        <td style="width:34px"><span class="chk">${CHECK}</span></td>
+        <td class="prod">${it.prod}</td>
+        <td class="tallas hide-m">${tallasTxt(it.tallas)}</td>
+        <td class="cant">${c}</td>
+        <td class="num">${money(it.vu)}</td>
+        <td class="subtotal">${money(sub)}</td>
+      </tr>`;
+    });
+    html += `
+      <div class="sec-head">
+        <span class="bar ${sec.color}"></span>
+        <h2>${sec.title}</h2>
+        <span class="count"><b>${sDoneCant}</b> / ${sCant} prendas</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th>OK</th><th>Producto</th><th class="hide-m">Tallas (cantidad)</th>
+          <th class="r" style="width:48px">Cant.</th><th class="r" style="width:82px">Vr. unit.</th><th class="r" style="width:92px">Subtotal</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr class="sec-total">
+          <td colspan="2">TOTAL ${sec.title}</td>
+          <td class="mid hide-m">${sVal ? "" : ""}</td>
+          <td class="r">${sCant}</td>
+          <td class="mid">${sDoneCant} comprada${sDoneCant===1?"":"s"}</td>
+          <td class="r">${money(sVal)}</td>
+        </tr></tfoot>
+      </table>
+      <div class="spacer"></div>`;
+    brk += `<span class="bt">${sec.title}</span>`;
+    sec.items.forEach(it => {
+      const c = cant(it), sub = c * it.vu;
+      brk += `<div>${it.prod}: ${tallasTxt(it.tallas)} = ${c} × ${money(it.vu)} = ${money(sub)}</div>`;
+    });
   });
-  document.getElementById("tbody").innerHTML = rows;
+  document.getElementById("sections").innerHTML = html;
   document.getElementById("breakdown").innerHTML = brk;
-  document.getElementById("count").innerHTML = `<b>${doneCant}</b> / ${totalCant} prendas`;
   document.getElementById("doneLabel").textContent = "Compradas: " + doneCant + " de " + totalCant + (doneVal ? " · " + money(doneVal) : "");
   document.getElementById("gmid").textContent = totalCant + " prendas";
   document.getElementById("gnum").textContent = money(totalVal);
-  document.getElementById("progressBar").style.width = Math.round(doneCant / totalCant * 100) + "%";
+  document.getElementById("progressBar").style.width = (totalCant ? Math.round(doneCant / totalCant * 100) : 0) + "%";
 }
 
 function toggle(id){
